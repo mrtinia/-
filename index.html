@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0aa3ff" />
+  <title>وفّرلي -- وسيط توصيل الزبائن للمحلات</title>
+  <meta name="description" content="وفّرلي -- ربط الزبائن بالمحلات لتوفير المنتجات والخدمات بسرعة وسهولة. انضم كشريك واحصل على زبائن جدد يوميًا." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6fbff;
+      --card:#e9f6ff;
+      --primary:#06a3ff;
+      --accent:#12b07a;
+      --muted:#5f7a89;
+      --text:#05324a;
+      --radius:14px;
+      --max-width:1180px;
+      --shadow-lg: 0 18px 50px rgba(6,163,255,0.06);
+      --shadow-sm: 0 8px 24px rgba(6,163,255,0.05);
+      --tap-size:48px; /* اضفت قيمة اكبر لمسه أفضل */
+      --transition-fast:180ms;
+      --danger:#c0392b;
+      --success:#0b7636;
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Cairo", "Inter", system-ui, Arial, sans-serif;
+      background: linear-gradient(180deg,var(--bg),#fff);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      direction:rtl;
+      line-height:1.5;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust:100%;
+      -ms-overflow-style: scrollbar;
+      font-size:16px;
+    }
+    img{max-width:100%;height:auto;display:block}
+    .wrap{max-width:var(--max-width);margin:0 auto;padding:20px}
+    header.main-header{
+      position:sticky;
+      top:env(safe-area-inset-top,12px);
+      z-index:60;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.9));
+      padding:10px 12px;
+      border-radius:12px;
+      backdrop-filter: blur(6px);
+      box-shadow: var(--shadow-sm);
+      margin-bottom:12px;
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:18px;
+      background:linear-gradient(135deg,var(--accent),var(--primary));
+      box-shadow:0 8px 24px rgba(18,176,122,0.10);flex-shrink:0;overflow:hidden;
+    }
+    .logo img{width:100%;height:100%;object-fit:cover}
+    .brand h1{margin:0;font-size:18px}
+    .brand p{margin:0;font-size:13px;color:var(--muted)}
+    .nav-wrap{display:flex;align-items:center;gap:12px}
+    nav{display:flex;gap:8px;align-items:center}
+    nav a{color:var(--text);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;min-height:var(--tap-size)}
+    nav a:hover, nav a:focus{background:rgba(6,163,255,0.06)}
+    .cta-btn{background:linear-gradient(90deg,var(--primary),#06d0ff);color:white;padding:10px 14px;border-radius:10px;border:0;font-weight:700;box-shadow:0 8px 30px rgba(6,163,255,0.12);cursor:pointer;min-height:var(--tap-size)}
+    .secondary{background:transparent;border:1px solid rgba(5,50,74,0.06);padding:8px 12px;border-radius:10px;min-height:var(--tap-size)}
+    button, .wa-btn, a { touch-action: manipulation; -webkit-tap-highlight-color: rgba(0,0,0,0.06); }
+    :focus { outline: none; }
+    :focus-visible { outline: 3px solid rgba(10,163,255,0.18); outline-offset:3px; border-radius:8px; }
+    .nav-toggle{ display:none; background:transparent;border:0;padding:8px;border-radius:8px;cursor:pointer; width:46px;height:46px;align-items:center;justify-content:center; }
+    .nav-toggle svg{width:22px;height:22px}
+    /* HERO: use flexible minmax for second column (avoid fixed width 420px) */
+    .hero{ display:grid; grid-template-columns:1fr minmax(260px,420px); gap:18px; align-items:stretch; margin-top:8px; }
+    .hero-card{ background:var(--card); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow-lg); display:flex; flex-direction:column; gap:12px; will-change: transform; }
+    .hero h2{margin:0;font-size:26px;color:var(--text);line-height:1.15}
+    .hero p{margin:0;color:var(--muted);font-size:15px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    .kpi{display:flex;gap:12px;align-items:center;margin-top:12px}
+    .kpi .item{background:linear-gradient(90deg,#f4f140,#eaffef);padding:12px;border-radius:10px;min-width:110px;text-align:center;box-shadow:var(--shadow-sm)}
+    .kpi .num{font-weight:800;color:var(--text)}
+    .kpi .label{font-size:13px;color:var(--muted)}
+    .side{ display:flex; flex-direction:column; gap:12px; align-items:stretch; justify-content:flex-start; }
+    .pill{ display:inline-flex; gap:8px; align-items:center; padding:8px 10px; border-radius:999px; background:linear-gradient(90deg,#f0fbf6,#f6fbff); font-weight:700; color:var(--accent); font-size:13px }
+    .features{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:10px }
+    .feature{ background:linear-gradient(180deg, #fff, #fbfeff); padding:14px; border-radius:12px; display:flex; gap:12px; align-items:center; box-shadow:var(--shadow-sm) }
+    .feature svg{width:44px;height:44px;flex-shrink:0}
+    .feature .title{font-weight:700}
+    .feature .desc{color:var(--muted);font-size:13px}
+    .how{margin-top:28px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+    .steps{display:flex;flex-direction:column;gap:12px;flex:1}
+    .step{ display:flex; gap:12px; align-items:center; background:var(--card); padding:12px; border-radius:12px; box-shadow:var(--shadow-sm); border-left:4px solid rgba(6,163,255,0.06) }
+    .step .num{ background:linear-gradient(135deg,var(--accent),var(--primary)); width:44px; height:44px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:800 }
+    .timeline{ flex:0 0 320px; background:linear-gradient(180deg,#ffffff,#fbfeff); padding:14px; border-radius:12px; box-shadow:var(--shadow-sm) }
+    .timeline h4{margin:0 0 8px}
+    .partners{ margin-top:20px; display:flex; flex-direction:column; gap:12px }
+    .partner-benefits{ display:flex; gap:10px; flex-wrap:wrap }
+    .benefit{ background:linear-gradient(180deg,#fff,#fbfeff); padding:12px; border-radius:10px; min-width:180px; box-shadow:var(--shadow-sm) }
+    .grid-2{ display:grid; grid-template-columns:1fr 380px; gap:12px; margin-top:18px }
+    .card{ background:var(--card); padding:16px; border-radius:12px; box-shadow:var(--shadow-sm) }
+    .testi p{ font-style:italic; color:var(--muted) }
+    .faq details{ margin-bottom:10px }
+    .faq summary{ cursor:pointer; font-weight:700; padding:10px; border-radius:8px }
+    footer, .contact{ margin-top:22px; }
+    .contact .actions{ display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+    .contact .muted{ color:var(--muted) }
+    .whats-float{ position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:70; display:flex; gap:10px; align-items:center; }
+    .whats-float .wa-btn{ background:linear-gradient(135deg,#25d366,#07f33a); color:white; padding:12px 14px; border-radius:999px; display:inline-flex; gap:10px; align-items:center; box-shadow:0 12px 40px rgba(6,163,255,0.12); text-decoration:none; font-weight:800; min-height:var(--tap-size) }
+    .whats-float .wa-btn svg{flex-shrink:0}
+    footer{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; color:var(--muted); gap:12px }
+    footer small{ display:block; color:var(--muted) }
+    .modal-backdrop{ position:fixed; inset:0; background:rgba(2,12,27,0.45); display:none; align-items:center; justify-content:center; padding:20px; z-index:75 }
+    .modal{ background:var(--card); border-radius:12px; max-width:700px; width:100%; padding:20px; box-shadow:0 24px 60px rgba(2,12,27,0.20) }
+    .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px }
+    label{ display:block; font-size:13px; margin-bottom:6px; color:var(--text) }
+    input,select,textarea{ width:100%; padding:12px; border-radius:8px; border:1px solid #e6f3fb; background:#fbfeff; font-size:15px }
+    textarea{ min-height:120px; resize:vertical }
+    .form-actions{ display:flex; gap:10px; justify-content:flex-start; margin-top:12px; flex-wrap:wrap }
+    .msg{ font-size:14px; color:var(--muted) }
+    .file-upload { margin-top:10px; }
+    .file-drop { display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; border:1px dashed rgba(5,50,74,0.08); background:linear-gradient(180deg,#ffffff,#fbfeff); cursor:pointer; transition:box-shadow var(--transition-fast); user-select:none; }
+    .file-drop.dragover { box-shadow: 0 6px 20px rgba(10,163,255,0.08); border-color: rgba(10,163,255,0.18); }
+    .file-drop small { color:var(--muted); font-size:13px }
+    .file-input { display:none; }
+    .preview-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap:8px; margin-top:8px; }
+    .preview-item { position:relative; border-radius:8px; overflow:hidden; background:#fff; border:1px solid rgba(5,50,74,0.04); min-height:72px; display:flex; align-items:center; justify-content:center; }
+    .preview-item img { width:100%; height:100%; object-fit:cover; display:block; }
+    .preview-remove { position:absolute; top:6px; left:6px; background:rgba(0,0,0,0.6); color:#fff; border:0; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; }
+    .file-meta { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.35); color:#fff; font-size:11px; padding:4px 6px; text-align:center; }
+    .upload-progress { height:8px; background:linear-gradient(90deg,#e6f3fb,#f3fff9); border-radius:8px; overflow:hidden; margin-top:10px; }
+    .upload-progress > i { display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--primary),#06d0ff); transition:width 160ms linear; }
+    @media (max-width:1000px){
+      .hero{grid-template-columns:1fr;}
+      .grid-2{grid-template-columns:1fr;}
+      .features{grid-template-columns:1fr;}
+      .timeline{order:3}
+    }
+    @media (max-width:860px){
+      .wrap{padding:16px}
+      .kpi{flex-direction:column;align-items:flex-start}
+      .nav-toggle{display:flex}
+      nav{display:none;position:fixed;top:calc(env(safe-area-inset-top,12px) + 68px);left:12px;right:12px;background:linear-gradient(180deg,rgba(255,255,255,0.98),#fff);flex-direction:column;padding:12px;border-radius:12px;box-shadow:var(--shadow-lg);gap:6px;max-height:70vh;overflow:auto}
+      nav.open{display:flex}
+      nav a{padding:12px 14px;font-size:16px;border-radius:10px}
+      header.main-header{padding:8px}
+      .logo{width:50px;height:50px;font-size:16px}
+      .hero h2{font-size:20px}
+      .hero p{font-size:14px}
+      .cta-btn{padding:12px 14px;font-size:15px}
+      .secondary{padding:10px 12px}
+      .features{grid-template-columns:1fr}
+      .timeline{flex-basis:auto}
+      .whats-float{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+      .modal-backdrop{align-items:flex-end;padding:0}
+      .modal{border-radius:12px 12px 0 0; width:100%; max-width:100%; padding:16px; box-shadow: 0 -8px 40px rgba(2,12,27,0.25)}
+      .form-actions{flex-direction:column-reverse; gap:8px}
+      .cta-btn, .secondary { width:100%; text-align:center; }
+    }
+    @media (max-width:560px){
+      header.main-header{flex-direction:row;align-items:center;gap:8px}
+      .wrap{padding:12px}
+      .hero-card{padding:16px;border-radius:12px}
+      .hero h2{font-size:18px}
+      .hero p{font-size:13px}
+      .kpi .item{min-width:unset;padding:10px}
+      .form-row{grid-template-columns:1fr}
+      .modal-backdrop{align-items:flex-end;padding:0}
+      .modal{ border-radius:12px 12px 0 0; max-width:100%; width:100%; padding:12px; margin:0; max-height:92vh; overflow:auto; -webkit-overflow-scrolling:touch; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+      .nav-toggle{width:48px;height:48px}
+      .cta-btn{padding:12px 14px;font-size:15px;border-radius:12px}
+      .wa-btn{padding:10px 12px}
+      .whats-float .wa-btn{width:auto;height:auto;padding:10px 12px}
+      .feature{padding:12px}
+      .logo{width:48px;height:48px}
+      .timeline{padding:12px}
+    }
+    .muted{color:var(--muted)}
+    .hidden{display:none}
+    .center{text-align:center}
+    .hero-card, .modal, .card { transform: translateZ(0); }
+    .small-inline { display:flex; gap:8px; align-items:center; }
+    .country-select { width:110px; }
+    .submissions-list { max-height:220px; overflow:auto; margin-top:8px; border-top:1px dashed #e6f3fb; padding-top:8px; }
+    .submission-item { padding:8px; border-radius:8px; background:linear-gradient(180deg,#fbfeff,#fff); margin-bottom:8px; font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- MAIN HEADER (fixed structure) -->
+    <header class="main-header" role="banner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- احرص أن يكون لديك ملف logo.png -->
+          <img src="pics/logo.png" alt="لوغو وفّرلي">
+        </div>
+        <div>
+          <h1>وفّرلي</h1>
+          <p>الوسيط التجاري الموثوق</p>
+        </div>
+      </div>
+
+      <div class="nav-wrap" style="margin-left:auto;display:flex;align-items:center;gap:10px">
+        <nav id="mainNav" aria-label="القائمة الرئيسية">
+          <a href="#about">من نحن</a>
+          <a href="#how">كيف نعمل</a>
+          <a href="#partners">شركاؤنا</a>
+          <a href="#contact" class="cta-btn">تواصل معنا</a>
+        </nav>
+
+        <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="قائمة">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="#05324a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-card" role="region" aria-label="البطاقة الرئيسية">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px">
+            <div class="pill">وسيط تجاري • توصيل • ترويج مجاني</div>
+            <h2 id="heroTitle">وصل زبائنك مع وفّرلي -- الوسيط التجاري الأسرع والأكثر ثقة</h2>
+            <p>نربط محلك بالعملاء ونوفّر لك زبائن جدد يوميًا، مع ترويج مجاني وتسليم آمن. انضم الآن وابدأ استقبال الطلبات دون عناء.</p>
+            <div class="actions" style="margin-top:12px">
+              <button class="cta-btn" id="openJoin">انضم كتاجر</button>
+              
+              <button id="openPartnerForm" style="background-color:#28a745; color:white; padding:10px 16px; border:none; border-radius:8px; cursor:pointer;">انضم كشريك</button>
+              <button class="secondary" id="copyNumber" style="min-width:120px">أكثر من 50 متجر في شراكة معنا</button>
+            </div>
+          </div>
+
+          <div class="kpi" aria-hidden="true">
+            <div class="item">
+              <div class="num">ترويج مجاني</div>
+              <div class="label">نروج لمحلك بدون رسوم</div>
+            </div>
+            <div class="item">
+              <div class="num">دفع عند البيع</div>
+              <div class="label">لا رسوم ثابتة</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="features" style="margin-top:16px">
+          <div class="feature">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L3 7v6c0 5 3.8 9.4 9 11 5.2-1.6 9-6 9-11V7l-9-5z" fill="#06a3ff"/></svg>
+            <div>
+              <div class="title">زبائن جدد يوميًا</div>
+              <div class="desc">شبكة زبائن متزايدة وفرص أكبر للمبيعات.</div>
+            </div>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2v10l4 2" stroke="#06a3ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div>
+              <div class="title">تسهيل الطلبات</div>
+              <div class="desc">نتولى التواصل والشراء والتوصيل حتى باب الزبون.</div>
+            </div>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="14" rx="2" fill="#06a3ff"/></svg>
+            <div>
+              <div class="title">دعم يومي</div>
+              <div class="desc">فريق مخصص لإدارة الطلبات والشكاوى.</div>
+            </div>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14" stroke="#06a3ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div>
+              <div class="title">لا التزام طويل</div>
+              <div class="desc">انضم ومغادرة مرنة دون التزامات مالية.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <aside class="side" aria-label="معلومات جانبية">
+        <div class="timeline card">
+          <h4>كيف يعمل التعاون معنا</h4>
+          <ol style="padding-left:12px;margin:10px 0;color:var(--muted);line-height:1.8">
+            <li><strong>الزبون</strong> يرسل طلب عبر واتساب/إنستغرام</li>
+            <li><strong>نبحث</strong> لدى متاجر الشركاء ونقارن الأسعار</li>
+            <li><strong>نؤكد السعر</strong> ونضيف خيار التوصيل</li>
+            <li><strong>نرسل المندوب</strong> للشراء والتوصيل، ونحوّل لك المبلغ</li>
+          </ol>
+          <div style="display:flex;gap:8px;justify-content:space-between;align-items:center">
+            <div class="muted">الشراكة ليست عقداً -- اتفاق ثقة</div>
+            <div style="font-weight:800;color:var(--primary)">ابدأ سريعاً</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong>لِمَ تنضم اليوم؟</strong>
+              <div class="muted" style="font-size:13px">احصل على زبائن دون مغادرة متجرك -- نوفر التسويق والتوصيل</div>
+            </div>
+            <div style="text-align:left;font-weight:800;color:var(--accent)">سهولة • ربح • تعاون</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- About & Partners -->
+    <section id="about" style="margin-top:26px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <h3>من نحن؟</h3>
+          <p class="muted" style="color: #666; max-width: 680px;">
+            وفّرلي هي شركة خدمات وساطة تعمل على ربط الزبائن بالمحلات التجارية لتوفير المنتجات والخدمات المطلوبة بسرعة وسهولة، مع ضمان الجودة والاحترافية. نحن لا نبيع… بل نوصل بينك وبين الزبون.
+          </p>
+
+          <h4 style="margin-top:12px">رؤيتنا</h4>
+          <p class="muted" style="color: #65a7e1;">
+            أن نكون الوسيط التجاري الموثوق والأسرع في السوق المحلي.
+          </p>
+        </div>
+
+        <div id="partners" style="min-width:300px">
+          <h3>ماذا نقدّم لشركائنا</h3>
+          <div class="partner-benefits" style="margin-top:10px">
+            <div class="benefit">
+              <strong>ترويج مجاني</strong>
+              <div class="muted" style="font-size:13px">نعرض محلك لآلاف العملاء</div>
+            </div>
+            <div class="benefit">
+              <strong>زبائن يومية</strong>
+              <div class="muted" style="font-size:13px">طلبات مستمرة وفرص ربح</div>
+            </div>
+            <div class="benefit">
+              <strong>تسهيل التوصيل</strong>
+              <div class="muted" style="font-size:13px">ندير التوصيل حتى الباب</div>
+            </div>
+            <div class="benefit">
+              <strong>لا رسوم حتى البيع</strong>
+              <div class="muted" style="font-size:13px">دفع عند إتمام الطلب فقط</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" style="margin-top:26px" aria-labelledby="howTitle">
+      <h3 id="howTitle">كيف نعمل؟</h3>
+      <div class="how">
+        <div class="steps">
+          <div class="step"><div class="num">1</div><div><strong>الزبون يرسل طلبه</strong><div class="muted">عبر واتساب أو إنستغرام</div></div></div>
+          <div class="step"><div class="num">2</div><div><strong>نبحث لدى المحلات الشريكة</strong><div class="muted">لمقارنة السعر والتوفّر</div></div></div>
+          <div class="step"><div class="num">3</div><div><strong>نُعرض السعر مع التوصيل</strong><div class="muted">الزبون يوافق أو يطلب تعديل</div></div></div>
+          <div class="step"><div class="num">4</div><div><strong>المندوب يشتري ويُوصّل</strong><div class="muted">نستلم الدفع ونحوّله لك</div></div></div>
+        </div>
+
+        <div class="timeline card">
+          <h4>نقاط قوة الخدمة</h4>
+          <ul style="margin:8px 0;padding-left:16px;color:var(--muted);line-height:1.8">
+            <li>فريق دعم مخصّص للشركاء</li>
+            <li>تقارير دورية عن الطلبات والمبيعات</li>
+            <li>اختيارات توصيل مرنة وسريعة</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials & FAQ -->
+    <div class="grid-2" style="margin-top:20px">
+      <div class="card testi">
+        <h4>شهادات شركائنا</h4>
+        <p class="muted">"منذ انضمامنا لوفّرلي زادت مبيعاتنا من الطلبات الخارجية بشكل واضح. التعامل سلسٌّ والمندوبين محترفون." -- متجر السّلطان</p>
+        <p class="muted">"وفّرلي وفر علينا وقت التسويق والتوصيل. نوصل أكثر ونبيع أكثر." -- بقالة المدينة</p>
+      </div>
+
+      <aside class="card faq">
+        <h4>الأسئلة المتكرّرة</h4>
+        <details>
+          <summary>هل هناك رسوم اشتراك ثابتة؟</summary>
+          <div class="muted">لا. لا توجد رسوم شهرية -- نأخذ عمولة عند إتمام البيع فقط.</div>
+        </details>
+        <details>
+          <summary>هل يمكنني إنهاء الشراكة؟</summary>
+          <div class="muted">نعم. يمكنك الخروج في أي وقت بدون التزام مالي.</div>
+        </details>
+        <details>
+          <summary>كيف أستلم مبالغ المبيعات؟</summary>
+          <div class="muted">نحوّل الأموال إلى حسابك بعد إتمام الطلب؛ التفاصيل المالية تُتفق عند الانضمام.</div>
+        </details>
+      </aside>
+    </div>
+
+    <!-- Partner modal (simple) -->
+    <div id="partnerModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center;">
+      <div style="background:white; padding:18px; max-width:420px; width:94%; margin:20px auto; border-radius:8px;">
+        <h3 style="margin-top:0;">انضم كشريك</h3>
+        <label>الاسم الكامل:</label>
+        <input type="text" id="partnerName" placeholder="الاسم الكامل" style="width:100%; padding:8px; margin:5px 0;"><br>
+
+        <label>رقم الهاتف:</label>
+        <input type="text" id="partnerPhone" placeholder="مثال: 501234567" style="width:100%; padding:8px; margin:5px 0;"><br>
+
+        <label>اسم شركة او المتجر:</label>
+        <input type="text" id="partnerCompany" style="width:100%; padding:8px; margin:5px 0;"><br>
+
+        <label>ملاحظات:</label>
+        <textarea id="partnerNotes" placeholder="أضف ملاحظات..." style="width:100%; padding:8px; margin:5px 0;"></textarea><br>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button onclick="sendPartnerInfo()" style="background:#28a745; color:white; padding:8px 15px; border:none; border-radius:6px; cursor:pointer;">إرسال</button>
+          <button onclick="closePartnerForm()" style="background:#dc3545; color:white; padding:8px 15px; border:none; border-radius:6px; cursor:pointer;">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <section id="contact" class="contact" style="margin-top:18px">
+      <h3>للتواصل</h3>
+      <p class="muted">للاستفسارات العامة، يمكنك التواصل معنا عبر واتساب او البريد الكتروني.</p>
+      <p class="muted">(مفتوح للشراكات والتعاون التجاري)</p>
+
+      <div class="actions" style="margin-top:12px">
+        <button class="cta-btn" id="openWhats">فتح واتساب</button>
+      </div>
+    </section>
+
+    <footer style="margin-top:24px">
+      <div>
+        <strong>وفّرلي</strong>
+        <small>© <span id="year"></span> جميع الحقوق محفوظة</small>
+      </div>
+      <div style="text-align:left">
+        <small class="muted">هل تحتاج تصميم شعار/لوحات/نسخة إعلانية؟ تواصل معنا.</small>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating WhatsApp quick -->
+  <div class="whats-float" aria-hidden="true">
+    <a class="wa-btn" id="floatWA" href="#" target="_blank" rel="noopener noreferrer">
+      
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="transform:rotate(0deg)" aria-hidden="true"><path d="M20.5 3.5c-4.5-4.5-11.8-4.5-16.3 0-3.7 3.7-3.7 9.7 0 13.4l-1 4.1 4.1-1c3.7 3.7 9.7 3.7 13.4 0 4.5-4.5 4.5-11.8 0-16.4z" fill="#fff" opacity="0.06"></path><path d="M17.6 14.6c-.3-.1-1.9-.9-2.2-1-.3-.1-.5-.1-.8.1-.3.2-1 1-1.2 1.2-.2.3-.4.4-.7.2-.3-.1-1.4-.5-2.7-1.7-1-1-1.7-2.3-1.9-2.6-.2-.2 0-.3.1-.5.1-.1.2-.3.3-.5.1-.2.1-.5 0-.8-.1-.3-1-2.4-1.4-3.2-.4-.8-.8-.7-1.1-.7-.3 0-.6 0-.9 0-.3 0-.8.1-1.2.6-.4.5-1.5 1.5-1.5 3.6s1.6 4.2 1.8 4.5c.2.3 3.1 4.7 7.6 6.6 4.5 1.9 4.5 1.3 5.3 1.2.8-.1 2.4-.9 2.8-1.9.4-1 .4-1.8.3-1.9-.1-.1-.3-.2-.6-.3z" fill="#fff"></path></svg>
+      تواصل الآن
+    </a>
+  </div>
+
+  <!-- Simple modal for joining partners (full-featured modal available separately if needed) -->
+  <div class="modal-backdrop" id="modalJoin" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+      <h3 id="joinTitle">انضم إلى شبكة شركائنا المتميزة</h3>
+      <p class="msg">املأ النموذج لتبدأ رحلة شراكة ناجحة معنا. سيتم مراجعة بياناتك والاتصال بك خلال ساعات العمل الرسمية.</p>
+
+      <form id="partnerForm" style="margin-top:12px">
+        <div class="form-row">
+          <div>
+            <label for="shop">اسم المتجر / المحل *</label>
+            <input id="shop" name="shop" required placeholder="مثلاً: محل المدينة" autocomplete="organization" />
+          </div>
+          <div>
+            <label for="owner">الاسم الكامل *</label>
+            <input id="owner" name="owner" required placeholder="الاسم رباعي كما في الهوية" autocomplete="name" />
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:10px">
+          <div>
+            <label for="phone">رقم الهاتف للتواصل</label>
+            <div class="small-inline">
+              <select id="phoneCountry" class="country-select" aria-label="رمز الدولة">
+                <option value="">رمز الدولة</option>
+                <option value="222">+222</option>
+                <option value="20">+20</option>
+                <option value="971">+971</option>
+                <option value="962">+962</option>
+                
+              </select>
+              <input id="phone" name="phone" type="tel" inputmode="tel" pattern="[0-9+ ]*" autocomplete="tel" placeholder="مثلاً: 501234567" />
+            </div>
+            <small class="muted">أدخل رقم الهاتف بدون رمز الدولة إذا اخترت الرمز أعلاه</small>
+          </div>
+          <div>
+            <label for="city">المدينة / المنطقة</label>
+            <input id="city" name="city" placeholder="المدينة" autocomplete="address-level2" />
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label for="category">فئة النشاط التجاري</label>
+          <select id="category" name="category" autocomplete="section">
+            <option value="">اختر الفئة</option>
+            <option>بقالة / سوبرماركت</option>
+            <option>مطعم / مقهى</option>
+            <option>محل ملابس / أحذية</option>
+            <option>مستحضرات تجميل / عناية شخصية</option>
+            <option>إلكترونيات / أجهزة منزلية</option>
+            <option>أدوات مكتبية / قرطاسية</option>
+            <option>مستلزمات رياضية</option>
+            <option>محل زهور / هدايا</option>
+            <option>مستلزمات مدرسية</option>
+            <option>مطعم / توصيل طعام</option>
+            <option>مستلزمات منزلية</option>
+            <option>محل حيوانات أليفة</option>
+            <option>مستحضرات صحية / صيدلية</option>
+            <option>محل أثاث / ديكور</option>
+            <option>محل أدوات كهربائية</option>
+            <option>محل أدوات بناء</option>
+            <option>محل أدوات يدوية</option>
+            <option>خدمات أخرى</option>
+          </select>
+        </div>
+
+        <div style="margin-top:10px">
+          <label for="notes">ملاحظات إضافية (اختياري)</label>
+          <textarea id="notes" name="notes" placeholder="مثل أوقات العمل، تفاصيل خاصة..." autocomplete="off"></textarea>
+        </div>
+
+        <!-- File upload UI -->
+        <div class="file-upload" aria-hidden="false">
+          <label style="display:block;font-weight:700;margin-bottom:6px">أرفق صور متجرك (اختياري)</label>
+          <div id="fileDrop" class="file-drop" tabindex="0" role="button" aria-label="اسحب وأسقط الصور هنا أو اضغط للاختيار">
+            <div>
+              <strong>أضف صورًا عالية الجودة</strong><br>
+              <small>حتى 5 صور، حجم كل صورة حتى 5MB. اسحب الملفات أو اضغط للاختيار</small>
+            </div>
+            <input id="imagesInput" class="file-input" type="file" name="images" accept="image/*" multiple aria-label="اختر صور المحل" />
+          </div>
+
+          <div id="previewGrid" class="preview-grid" aria-live="polite" style="margin-top:8px"></div>
+
+          <div class="upload-progress hidden" id="uploadProgress" aria-hidden="true" style="margin-top:8px">
+            <i id="uploadProgressBar" style="width:0%"></i>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label style="display:flex;gap:8px;align-items:center">
+            <input type="checkbox" id="agree" name="agree" required />
+            <span>أوافق على الشروط وأفهم أن هذه الشراكة ليست عقدًا ملزمًا، وأستطيع الانسحاب في أي وقت</span>
+          </label>
+        </div>
+
+        <button type="submit" class="cta-btn" style="margin-top:15px;">إرسال طلب الانضمام</button>
+        <div id="formMsg" class="msg" style="margin-top:12px"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // رقم واتسابك الكامل (رمز الدولة + رقم) بدون +
+    const COMPANY_NUMBER = '22236644047';
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const waNumberEl = document.getElementById('waNumber');
+    if (waNumberEl) waNumberEl.textContent = COMPANY_NUMBER.replace(/^(\+|0)+/,'') || COMPANY_NUMBER;
+
+    // Floating WA button link
+    const floatWA = document.getElementById('floatWA');
+    if (floatWA) {
+      floatWA.href = 'https://wa.me/' + encodeURIComponent(COMPANY_NUMBER) + '?text=' + encodeURIComponent('مرحباً وفّرلي، أود الاستفسار عن الشراكة.');
+      floatWA.setAttribute('aria-label', 'فتح محادثة واتساب مع وفّرلي');
+    }
+
+    // Partner modal (simple)
+    document.getElementById("openPartnerForm").addEventListener("click", function(){
+      document.getElementById("partnerModal").style.display = "flex";
+    });
+    function closePartnerForm(){
+      document.getElementById("partnerModal").style.display = "none";
+    }
+    function sendPartnerInfo(){
+      const name = document.getElementById("partnerName").value.trim();
+      const phone = document.getElementById("partnerPhone").value.trim();
+      const notes = document.getElementById("partnerNotes").value.trim();
+
+      if(!name || !phone){
+        alert("يرجى ملء الاسم ورقم الهاتف");
+        return;
+      }
+      const message = `طلب انضمام كشريك:%0Aالاسم: ${name}%0Aالهاتف: ${phone}%0Aالملاحظات: ${notes}`;
+      window.open(`https://wa.me/${COMPANY_NUMBER}?text=${message}`, "_blank");
+      closePartnerForm();
+    }
+
+    // Modal controls (join & whats)
+    const modalJoin = document.getElementById('modalJoin');
+    const navToggle = document.getElementById('navToggle');
+    const mainNav = document.getElementById('mainNav');
+
+    function openModal(el){
+      if(!el) return;
+      el.style.display = 'flex';
+      el.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+      setTimeout(()=>{
+        const focusable = el.querySelector('input,button,select,textarea');
+        if(focusable) try { focusable.focus(); } catch(e){}
+      },60);
+    }
+    function closeModal(el){
+      if(!el) return;
+      el.style.display = 'none';
+      el.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('openJoin').addEventListener('click', () => openModal(modalJoin));
+    document.getElementById('openWhats').addEventListener('click', () => openModal(modalJoin)); // reuse modalJoin for simplicity
+    // close modal when click outside
+    modalJoin.addEventListener('click', (e)=> { if(e.target === modalJoin) closeModal(modalJoin); });
+
+    // Copy number
+    document.getElementById('copyNumber').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(COMPANY_NUMBER);
+        const btn = document.getElementById('copyNumber');
+        const prev = btn.textContent;
+        btn.textContent = 'تم النسخ';
+        setTimeout(()=> btn.textContent = prev, 1400);
+      } catch(e){
+        alert('النسخ غير مدعوم في هذا المتصفح. الرقم: ' + COMPANY_NUMBER);
+      }
+    });
+
+    // Mobile navigation toggle
+    function toggleNav(force) {
+      if(!mainNav) return;
+      const isOpen = mainNav.classList.contains('open');
+      const shouldOpen = typeof force === 'boolean' ? force : !isOpen;
+      if (shouldOpen) {
+        mainNav.classList.add('open');
+        navToggle.setAttribute('aria-expanded','true');
+        if (window.matchMedia('(max-width:860px)').matches) document.body.style.overflow = 'hidden';
+      } else {
+        mainNav.classList.remove('open');
+        navToggle.setAttribute('aria-expanded','false');
+        document.body.style.overflow = '';
+      }
+    }
+    navToggle.addEventListener('click', () => toggleNav());
+    document.addEventListener('click', (e) => {
+      if (window.matchMedia('(max-width:860px)').matches) {
+        const inside = e.target.closest('#mainNav') || e.target.closest('#navToggle');
+        if (!inside) toggleNav(false);
+      }
+    });
+
+    // Close with ESC
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape'){
+        closeModal(modalJoin);
+        toggleNav(false);
+      }
+    });
+
+    // adjust float position for very small screens
+    function adjustFloatPosition() {
+      const floatEl = document.querySelector('.whats-float');
+      if (!floatEl) return;
+      if (window.innerWidth < 420) {
+        floatEl.style.right = '10px';
+        floatEl.style.bottom = 'calc(10px + env(safe-area-inset-bottom,0px))';
+      } else {
+        floatEl.style.right = '';
+        floatEl.style.bottom = '';
+      }
+    }
+    window.addEventListener('resize', adjustFloatPosition);
+    adjustFloatPosition();
+
+    // -------------------------
+    // File upload (client-side preview only)
+    // -------------------------
+    const MAX_FILES = 5;
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+    const imagesInput = document.getElementById('imagesInput');
+    const fileDrop = document.getElementById('fileDrop');
+    const previewGrid = document.getElementById('previewGrid');
+    const uploadProgress = document.getElementById('uploadProgress');
+    const uploadProgressBar = document.getElementById('uploadProgressBar');
+    let filesList = []; // array of File objects
+
+    function bytesToSize(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024, sizes = ['B','KB','MB','GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function renderPreviews() {
+      if (!previewGrid) return;
+      previewGrid.innerHTML = '';
+      filesList.forEach((file, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'preview-item';
+        const img = document.createElement('img');
+        img.alt = file.name;
+        const url = URL.createObjectURL(file);
+        img.src = url;
+        wrap.appendChild(img);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'preview-remove';
+        removeBtn.setAttribute('aria-label', 'إزالة الصورة');
+        removeBtn.innerHTML = '✕';
+        removeBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          URL.revokeObjectURL(url);
+          filesList.splice(idx,1);
+          renderPreviews();
+        });
+        wrap.appendChild(removeBtn);
+
+        const meta = document.createElement('div');
+        meta.className = 'file-meta';
+        meta.textContent = `${file.name.split('.').slice(0,1)} • ${bytesToSize(file.size)}`;
+        wrap.appendChild(meta);
+
+        previewGrid.appendChild(wrap);
+      });
+
+      if (filesList.length === 0) previewGrid.setAttribute('aria-hidden', 'true');
+      else previewGrid.setAttribute('aria-hidden', 'false');
+    }
+
+    function addFiles(newFiles) {
+      const errors = [];
+      for (const f of newFiles) {
+        if (!f.type || !f.type.startsWith('image/')) {
+          errors.push(`${f.name}: ليس ملف صورة`);
+          continue;
+        }
+        if (f.size > MAX_FILE_SIZE) {
+          errors.push(`${f.name}: الحجم أكبر من ${bytesToSize(MAX_FILE_SIZE)}`);
+          continue;
+        }
+        if (filesList.length >= MAX_FILES) {
+          errors.push(`تم الوصول إلى الحد الأقصى (${MAX_FILES})`);
+          break;
+        }
+        filesList.push(f);
+      }
+      renderPreviews();
+      return errors;
+    }
+
+    if (imagesInput) {
+      imagesInput.addEventListener('change', (e) => {
+        const errs = addFiles(Array.from(e.target.files));
+        if (errs.length) {
+          showFormMessage(errs.join(' -- '), 'error');
+        }
+        imagesInput.value = '';
+      });
+    }
+    if (fileDrop) {
+      fileDrop.addEventListener('click', () => imagesInput && imagesInput.click());
+      fileDrop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); imagesInput && imagesInput.click(); } });
+      ['dragenter','dragover'].forEach(ev => {
+        fileDrop.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          fileDrop.classList.add('dragover');
+        });
+      });
+      ['dragleave','drop','dragend'].forEach(ev => {
+        fileDrop.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          fileDrop.classList.remove('dragover');
+        });
+      });
+      fileDrop.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length) {
+          const errs = addFiles(Array.from(dt.files));
+          if (errs.length) showFormMessage(errs.join(' -- '), 'error');
+        }
+      });
+    }
+
+    // Form submit (SIMULATED LOCALLY)
+    const partnerForm = document.getElementById('partnerForm');
+    const formMsg = document.getElementById('formMsg');
+    function showFormMessage(text, type) {
+      if(!formMsg) return;
+      formMsg.textContent = text;
+      if (type === 'error') formMsg.style.color = 'var(--danger)';
+      else if (type === 'success') formMsg.style.color = 'var(--success)';
+      else formMsg.style.color = 'var(--muted)';
+    }
+
+    partnerForm && partnerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const shop = document.getElementById('shop').value.trim();
+      const owner = document.getElementById('owner').value.trim();
+      const agree = document.getElementById('agree') ? document.getElementById('agree').checked : true;
+      const phoneRaw = document.getElementById('phone') ? document.getElementById('phone').value.replace(/[^0-9]/g,'').trim() : '';
+      const phoneCountry = document.getElementById('phoneCountry') ? document.getElementById('phoneCountry').value.trim() : '';
+      const phoneFull = phoneRaw ? ((phoneCountry ? phoneCountry : '') + phoneRaw) : '';
+      const city = document.getElementById('city') ? document.getElementById('city').value.trim() : '';
+      const category = document.getElementById('category') ? document.getElementById('category').value : '';
+      const notes = document.getElementById('notes') ? document.getElementById('notes').value.trim() : '';
+      const sendWaCustomer = true;
+
+      if (!shop || !owner || !agree) {
+        showFormMessage('الرجاء تعبئة الحقول المطلوبة والموافقة على الشروط.', 'error');
+        return;
+      }
+      if (filesList.length > MAX_FILES) {
+        showFormMessage(`لا يمكن رفع أكثر من ${MAX_FILES} صور.`, 'error');
+        return;
+      }
+
+      const ownerMessage = [
+        'طلب شريك جديد من وفّرلي',
+        '-----------------------',
+        'اسم المحل: ' + shop,
+        'اسم صاحب المحل: ' + owner,
+        (phoneFull ? ('هاتف: +' + phoneFull) : 'هاتف: غير مُعطى'),
+        (city ? ('المدينة: ' + city) : ''),
+        (category ? ('القسم: ' + category) : ''),
+        (notes ? ('ملاحظات: ' + notes) : ''),
+        '',
+        'مصدر: موقع وفّرلي'
+      ].filter(Boolean).join('%0A');
+
+      try {
+        const ownerUrl = 'https://wa.me/' + encodeURIComponent(COMPANY_NUMBER) + '?text=' + ownerMessage;
+        window.open(ownerUrl, '_blank', 'noopener,noreferrer');
+      } catch (err) { console.warn('فتح محادثة الواتساب للمالك فشل', err); }
+
+      if (phoneFull && sendWaCustomer){
+        const custMsg = encodeURIComponent(`مرحبًا ${owner || ''}، تم استلام طلب الانضمام لمحل "${shop}". سنراجع بياناتك ونتواصل معك خلال ساعات العمل. شكراً لاختيارك وفّرلي.`);
+        try {
+          const custUrl = 'https://wa.me/' + encodeURIComponent(phoneFull) + '?text=' + custMsg;
+          window.open(custUrl, '_blank', 'noopener,noreferrer');
+        } catch (err) { console.warn('فتح محادثة للعميل فشل', err); }
+      }
+
+      // Simulate progress
+      const submitBtn = partnerForm.querySelector('button[type="submit"]');
+      if(submitBtn) {
+        submitBtn.disabled = true;
+        const prevText = submitBtn.textContent;
+        submitBtn.textContent = 'جاري الإرسال...';
+        showFormMessage('جاري إرسال الطلب...');
+        uploadProgress && uploadProgress.classList.remove('hidden');
+        uploadProgress && uploadProgress.setAttribute('aria-hidden', 'false');
+      }
+
+      let percent = 0;
+      const interval = setInterval(() => {
+        percent += Math.floor(Math.random() * 18) + 8;
+        if (uploadProgressBar) uploadProgressBar.style.width = Math.min(percent,100) + '%';
+        if (percent >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            if(submitBtn){ submitBtn.disabled = false; submitBtn.textContent = 'إرسال طلب الانضمام'; }
+            showFormMessage('تم استلام طلبك! سنتواصل معك خلال ساعات العمل.', 'success');
+
+            // reset
+            partnerForm.reset();
+            filesList = [];
+            renderPreviews();
+
+            setTimeout(() => {
+              uploadProgress && uploadProgress.classList.add('hidden');
+              uploadProgress && uploadProgress.setAttribute('aria-hidden', 'true');
+              if (uploadProgressBar) uploadProgressBar.style.width = '0%';
+            }, 600);
+
+            setTimeout(() => {
+              closeModal(modalJoin);
+              showFormMessage('', '');
+            }, 900);
+          }, 300);
+        }
+      }, 140);
+    });
+
+    // Accessibility: smooth scroll for in-page anchors
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({behavior:'smooth',block:'start'});
+          toggleNav(false);
+        }
+      });
+    });
+
+    // initial preview render
+    renderPreviews();
+
+    console.log('نسخة محسّنة للهواتف - تحقق من العرض عبر Chrome DevTools (Device toolbar) أو على جهاز جوال حقيقي.');
+  </script>
+</body>
+</html>
